@@ -107,6 +107,7 @@ Generate TypeScript code for multi-tenant-mcp packages based on specifications a
 ## Package Template
 
 See `AGENTS.md` for the complete `package.json` template. Key requirements:
+
 - `name`: `@reaatech/multi-tenant-mcp-<name>`
 - Build via `tsup src/index.ts --format cjs,esm --dts --clean`
 - Test via `vitest run`

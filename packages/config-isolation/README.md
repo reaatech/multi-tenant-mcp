@@ -83,16 +83,16 @@ await runner.run(store);
 
 ## Exports
 
-| Export | Kind | Description |
-|--------|------|-------------|
-| `TenantConfig` | Type | `Record<string, unknown>` |
-| `ConfigValidator` | Interface | `validate(config) → TenantConfig` |
-| `TenantConfigStore` | Interface | `get`, `set`, `delete` per tenant |
-| `InMemoryConfigStore` | Class | In-memory store with base defaults |
-| `ZodConfigValidator` | Class | Validate tenant configs against a Zod schema |
-| `TenantConfigManager` | Class | High-level facade: get/set with validation and base merge |
-| `ConfigMigrationRunner` | Class | Run ordered versioned migrations |
-| `ConfigMigration` | Interface | `{ version, migrate: (store) => Promise<void> }` |
+| Export                  | Kind      | Description                                               |
+| ----------------------- | --------- | --------------------------------------------------------- |
+| `TenantConfig`          | Type      | `Record<string, unknown>`                                 |
+| `ConfigValidator`       | Interface | `validate(config) → TenantConfig`                         |
+| `TenantConfigStore`     | Interface | `get`, `set`, `delete` per tenant                         |
+| `InMemoryConfigStore`   | Class     | In-memory store with base defaults                        |
+| `ZodConfigValidator`    | Class     | Validate tenant configs against a Zod schema              |
+| `TenantConfigManager`   | Class     | High-level facade: get/set with validation and base merge |
+| `ConfigMigrationRunner` | Class     | Run ordered versioned migrations                          |
+| `ConfigMigration`       | Interface | `{ version, migrate: (store) => Promise<void> }`          |
 
 ## Related Packages
 

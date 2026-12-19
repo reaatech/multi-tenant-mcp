@@ -68,7 +68,7 @@ export class S3ArtifactStore implements ArtifactStore {
     const body = typeof data === 'string' ? Buffer.from(data) : data;
 
     if (this.quota) {
-      await this.enforceQuota(tenantId, body.length);
+      await this.enforceQuota(tenantId, name, body.length);
     }
 
     await this.client.send(
@@ -119,7 +119,8 @@ export class S3ArtifactStore implements ArtifactStore {
     const { ListObjectsV2Command } = await s3Commands();
     assertSafeTenantId(tenantId);
     if (prefix !== undefined && prefix.length > 0) assertSafeArtifactName(prefix);
-    const tenantPrefix = `${this.prefix}/${tenantId}/${prefix ?? ''}`;
+    const tenantPrefix = `${this.prefix}/${tenantId}/`;
+    const listPrefix = `${tenantPrefix}${prefix ?? ''}`;
     const artifacts: Artifact[] = [];
 
     let continuationToken: string | undefined;
@@ -127,7 +128,7 @@ export class S3ArtifactStore implements ArtifactStore {
       const response = await this.client.send(
         new ListObjectsV2Command({
           Bucket: this.bucket,
-          Prefix: tenantPrefix,
+          Prefix: listPrefix,
           ContinuationToken: continuationToken,
         }),
       );
@@ -197,11 +198,13 @@ export class S3ArtifactStore implements ArtifactStore {
     return result;
   }
 
-  private async enforceQuota(tenantId: string, newSize: number): Promise<void> {
+  private async enforceQuota(tenantId: string, name: string, newSize: number): Promise<void> {
     if (!this.quota) return;
 
     const existing = await this.list(tenantId);
-    const totalSize = existing.reduce((sum, a) => sum + a.size, 0) + newSize;
+    const replaced = existing.find((artifact) => artifact.name === name);
+    const totalSize =
+      existing.reduce((sum, artifact) => sum + artifact.size, 0) - (replaced?.size ?? 0) + newSize;
 
     if (this.quota.maxBytes !== Number.POSITIVE_INFINITY && totalSize > this.quota.maxBytes) {
       throw new Error(
@@ -209,12 +212,10 @@ export class S3ArtifactStore implements ArtifactStore {
       );
     }
 
-    if (
-      this.quota.maxCount !== Number.POSITIVE_INFINITY &&
-      existing.length + 1 > this.quota.maxCount
-    ) {
+    const resultingCount = existing.length + (replaced ? 0 : 1);
+    if (this.quota.maxCount !== Number.POSITIVE_INFINITY && resultingCount > this.quota.maxCount) {
       throw new Error(
-        `Artifact count quota exceeded for tenant ${tenantId}: ${String(existing.length + 1)} > ${String(this.quota.maxCount)}`,
+        `Artifact count quota exceeded for tenant ${tenantId}: ${String(resultingCount)} > ${String(this.quota.maxCount)}`,
       );
     }
   }

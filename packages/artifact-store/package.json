@@ -31,22 +31,25 @@
     "access": "public"
   },
   "scripts": {
-    "build": "tsup src/index.ts --format cjs,esm --dts --clean",
+    "build": "tsup src/index.ts --format cjs,esm --dts --clean --external @aws-sdk/client-s3",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "clean": "rm -rf dist"
   },
   "dependencies": {
     "@reaatech/multi-tenant-mcp-types": "workspace:*",
-    "zod": "^4.4.3"
+    "zod": "^4.6.7"
   },
   "optionalDependencies": {
-    "@aws-sdk/client-s3": "^3.1048.0"
+    "@aws-sdk/client-s3": "^3.1193.0"
   },
   "devDependencies": {
-    "@types/node": "^25.9.1",
-    "tsup": "^8.4.0",
-    "typescript": "^6.0.3",
-    "vitest": "^4.1.6"
+    "@types/node": "^26.6.12",
+    "tsup": "^9.0.0",
+    "typescript": "npm:@typescript/typescript6@6.0.2",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22.18.0"
   }
 }

@@ -10,19 +10,22 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@reaatech/multi-tenant-mcp-types": "workspace:*",
-    "@reaatech/multi-tenant-mcp-tenant-resolver": "workspace:*",
-    "@reaatech/multi-tenant-mcp-rate-limiter": "workspace:*",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "@reaatech/multi-tenant-mcp-cost-accounting": "workspace:*",
-    "@reaatech/multi-tenant-mcp-observability": "workspace:*",
     "@reaatech/multi-tenant-mcp-middleware": "workspace:*",
-    "@modelcontextprotocol/sdk": "^1.29.0",
-    "express": "^5.2.1"
+    "@reaatech/multi-tenant-mcp-observability": "workspace:*",
+    "@reaatech/multi-tenant-mcp-rate-limiter": "workspace:*",
+    "@reaatech/multi-tenant-mcp-tenant-resolver": "workspace:*",
+    "@reaatech/multi-tenant-mcp-types": "workspace:*",
+    "express": "^5.3.0"
   },
   "devDependencies": {
     "@types/express": "^5.0.6",
-    "@types/node": "^25.9.1",
-    "tsup": "^8.4.0",
-    "typescript": "^6.0.3"
+    "@types/node": "^26.6.12",
+    "tsup": "^9.0.0",
+    "typescript": "^7.1.2"
+  },
+  "engines": {
+    "node": ">=22.18.0"
   }
 }

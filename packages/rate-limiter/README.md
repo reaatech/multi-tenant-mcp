@@ -33,10 +33,7 @@ pnpm add redis
 ## Quick Start
 
 ```typescript
-import {
-  DefaultRateLimiter,
-  MemoryRateLimitStore,
-} from '@reaatech/multi-tenant-mcp-rate-limiter';
+import { DefaultRateLimiter, MemoryRateLimitStore } from '@reaatech/multi-tenant-mcp-rate-limiter';
 
 // In-memory (single-process)
 const store = new MemoryRateLimitStore({
@@ -71,15 +68,15 @@ const limiter = new DefaultRateLimiter(store);
 
 ## Exports
 
-| Export | Kind | Description |
-|--------|------|-------------|
-| `RateLimiter` | Interface | Contract: `check(tenantId, tokens?) → RateLimitResult` |
-| `RateLimitStore` | Interface | Contract for storage backends |
-| `RateLimitConfig` | Interface | Per-tenant quota: `requestsPerMinute`, `tokensPerMinute` |
-| `RateLimitResult` | Interface | `allowed`, `remainingRequests`, `remainingTokens`, `resetAt` |
-| `DefaultRateLimiter` | Class | Token-bucket engine; delegates counters to a `RateLimitStore` |
-| `MemoryRateLimitStore` | Class | In-memory store with LRU eviction |
-| `RedisRateLimitStore` | Class | Redis-backed store for horizontal scaling (requires `redis`) |
+| Export                 | Kind      | Description                                                   |
+| ---------------------- | --------- | ------------------------------------------------------------- |
+| `RateLimiter`          | Interface | Contract: `check(tenantId, tokens?) → RateLimitResult`        |
+| `RateLimitStore`       | Interface | Contract for storage backends                                 |
+| `RateLimitConfig`      | Interface | Per-tenant quota: `requestsPerMinute`, `tokensPerMinute`      |
+| `RateLimitResult`      | Interface | `allowed`, `remainingRequests`, `remainingTokens`, `resetAt`  |
+| `DefaultRateLimiter`   | Class     | Token-bucket engine; delegates counters to a `RateLimitStore` |
+| `MemoryRateLimitStore` | Class     | In-memory store with LRU eviction                             |
+| `RedisRateLimitStore`  | Class     | Redis-backed store for horizontal scaling (requires `redis`)  |
 
 ## Related Packages
 

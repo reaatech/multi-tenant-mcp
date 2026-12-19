@@ -29,10 +29,7 @@ pnpm add @reaatech/multi-tenant-mcp-observability
 ## Quick Start
 
 ```typescript
-import {
-  ConsoleTenantLogger,
-  MetricsCollector,
-} from '@reaatech/multi-tenant-mcp-observability';
+import { ConsoleTenantLogger, MetricsCollector } from '@reaatech/multi-tenant-mcp-observability';
 
 const logger = new ConsoleTenantLogger({ level: 'info' });
 const metrics = new MetricsCollector();
@@ -66,15 +63,15 @@ store.run({ tenantId: 'acme-corp', metadata: {}, resolvedAt: new Date() }, () =>
 
 ## Exports
 
-| Export | Kind | Description |
-|--------|------|-------------|
-| `TenantLogger` | Interface | `debug`, `info`, `warn`, `error` methods |
-| `LogEntry` | Interface | `level`, `message`, `timestamp`, `tenantId?`, `metadata?` |
-| `ConsoleTenantLogger` | Class | Structured logger writing to stdout/stderr; optionally reads tenant from `TenantContextStore` |
-| `ConsoleTenantLoggerOptions` | Interface | `level` ('trace'..'error'), `contextStore?`, `includeStackTraces?` |
-| `MetricsCollector` | Class | In-memory counter metrics with LRU-bounded tenant labels |
-| `MetricsCollectorOptions` | Interface | `maxTenants` cap for the internal LRU map |
-| `Counter` | Interface | `increment(n?)`, `value`, `reset` |
+| Export                       | Kind      | Description                                                                                   |
+| ---------------------------- | --------- | --------------------------------------------------------------------------------------------- |
+| `TenantLogger`               | Interface | `debug`, `info`, `warn`, `error` methods                                                      |
+| `LogEntry`                   | Interface | `level`, `message`, `timestamp`, `tenantId?`, `metadata?`                                     |
+| `ConsoleTenantLogger`        | Class     | Structured logger writing to stdout/stderr; optionally reads tenant from `TenantContextStore` |
+| `ConsoleTenantLoggerOptions` | Interface | `level` ('trace'..'error'), `contextStore?`, `includeStackTraces?`                            |
+| `MetricsCollector`           | Class     | In-memory counter metrics with LRU-bounded tenant labels                                      |
+| `MetricsCollectorOptions`    | Interface | `maxTenants` cap for the internal LRU map                                                     |
+| `Counter`                    | Interface | `increment(n?)`, `value`, `reset`                                                             |
 
 ## Related Packages
 

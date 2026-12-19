@@ -100,17 +100,20 @@ multi-tenant operations.
 ## Performance Targets
 
 ### Latency
+
 - **Tenant Resolution** — <1ms (in-memory cache)
 - **Rate Limit Check** — <2ms (Redis)
 - **Tool Filtering** — <1ms (in-memory)
 - **Total Middleware Overhead** — <5ms per request
 
 ### Throughput
+
 - **Requests per Second** — >10,000 RPS per instance
 - **Concurrent Tenants** — >1,000 active tenants
 - **Rate Limit Operations** — >50,000 ops/sec
 
 ### Resource Usage
+
 - **Memory per Instance** — <500MB baseline
 - **CPU Usage** — <80% under load
 - **Network I/O** — Optimized for minimal overhead
@@ -118,22 +121,27 @@ multi-tenant operations.
 ## Benchmark Scenarios
 
 ### Single Tenant
+
 - Baseline performance with single tenant
 - Measures overhead of multi-tenancy infrastructure
 
 ### Multi-Tenant (Low Concurrency)
+
 - 10 tenants, 10 requests/sec each
 - Tests tenant isolation overhead
 
 ### Multi-Tenant (High Concurrency)
+
 - 100 tenants, 100 requests/sec each
 - Tests scalability and resource contention
 
 ### Rate Limit Stress Test
+
 - 1,000 tenants hitting rate limits
 - Tests rate limiter performance under pressure
 
 ### Mixed Workload
+
 - Realistic mix of operations (resolve, limit, filter, track)
 - Tests end-to-end performance
 

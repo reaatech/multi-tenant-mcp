@@ -1,4 +1,5 @@
 import { posix, resolve, sep } from 'node:path';
+import { assertValidTenantId } from '@reaatech/multi-tenant-mcp-types';
 
 /**
  * Reject values that would escape a tenant-scoped directory or object
@@ -12,15 +13,10 @@ import { posix, resolve, sep } from 'node:path';
  *    so callers can use sub-paths like `images/logo.png`.
  */
 export function assertSafeTenantId(tenantId: string): void {
-  if (typeof tenantId !== 'string' || tenantId.length === 0) {
-    throw new Error('Invalid tenantId: must be a non-empty string');
-  }
-  if (tenantId.includes('\0')) {
+  if (typeof tenantId === 'string' && tenantId.includes('\0')) {
     throw new Error('Invalid tenantId: contains NUL byte');
   }
-  if (tenantId === '.' || tenantId === '..' || tenantId.includes('/') || tenantId.includes('\\')) {
-    throw new Error(`Invalid tenantId: "${tenantId}"`);
-  }
+  assertValidTenantId(tenantId);
 }
 
 export function assertSafeArtifactName(name: string): void {

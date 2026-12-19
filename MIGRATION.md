@@ -13,14 +13,16 @@ resolve tenant identity at the transport boundary via
 `TenantContextStore`.
 
 **Before:**
+
 ```typescript
-server.setRequestHandler("tools/list", async (request) => {
+server.setRequestHandler('tools/list', async (request) => {
   const tenantId = extractTenant(request);
   // ... custom filtering, rate limiting, cost tracking
 });
 ```
 
 **After:**
+
 ```typescript
 import {
   createMultiTenantMiddleware,
@@ -30,23 +32,27 @@ import {
   DefaultRateLimiter,
   DefaultCostCalculator,
   InMemoryCostTracker,
-} from "multi-tenant-mcp";
+} from 'multi-tenant-mcp';
 
 const store = new TenantContextStore();
-const resolver = new JWTTenantResolver({ claim: "tenant_id", secret: "..." });
+const resolver = new JWTTenantResolver({ claim: 'tenant_id', secret: '...' });
 
 const middleware = createMultiTenantMiddleware({
   tenantContextStore: store,
   rateLimiter: new DefaultRateLimiter(
-    new MemoryRateLimitStore({ requestsPerMinute: 100, tokensPerMinute: 10000 })
+    new MemoryRateLimitStore({ requestsPerMinute: 100, tokensPerMinute: 10000 }),
   ),
-  toolVisibility: { "tenant-a": { type: "allow", items: ["tool-1"] } },
-  costCalculator: new DefaultCostCalculator({ perCall: { "tool-1": 0.01 } }),
+  toolVisibility: { 'tenant-a': { type: 'allow', items: ['tool-1'] } },
+  costCalculator: new DefaultCostCalculator({ perCall: { 'tool-1': 0.01 } }),
   costTracker: new InMemoryCostTracker(),
 });
 
-middleware.handle(server, "tools/list", async (request) => {
-  return { tools: [/* ... */] };
+middleware.handle(server, 'tools/list', async (request) => {
+  return {
+    tools: [
+      /* ... */
+    ],
+  };
 });
 
 // At each incoming connection, resolve the tenant and run the
@@ -61,7 +67,7 @@ If you were spawning a separate MCP server process per tenant, switch
 to a single server instance and isolate tenants at the context layer:
 
 ```typescript
-import { TenantContextStore } from "multi-tenant-mcp";
+import { TenantContextStore } from 'multi-tenant-mcp';
 
 const store = new TenantContextStore();
 
@@ -79,7 +85,7 @@ Swap counter-based middleware for the purpose-built limiter:
 ```typescript
 // In-memory (single instance)
 new DefaultRateLimiter(
-  new MemoryRateLimitStore({ requestsPerMinute: 100, tokensPerMinute: 10000 })
+  new MemoryRateLimitStore({ requestsPerMinute: 100, tokensPerMinute: 10000 }),
 );
 
 // Redis (multi-instance / production)
@@ -87,7 +93,7 @@ new DefaultRateLimiter(
   new RedisRateLimitStore(redisClient, {
     requestsPerMinute: 100,
     tokensPerMinute: 10000,
-  })
+  }),
 );
 ```
 
@@ -100,10 +106,10 @@ If you loaded tenant configs from JSON files, use
 const manager = new TenantConfigManager(
   new InMemoryConfigStore(),
   new ZodConfigValidator(z.object({ model: z.string() })),
-  { model: "gpt-4" } // base config
+  { model: 'gpt-4' }, // base config
 );
 
-await manager.set("tenant-a", { model: "claude-3" });
+await manager.set('tenant-a', { model: 'claude-3' });
 ```
 
 ## Breaking Changes in Future Versions

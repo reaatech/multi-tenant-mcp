@@ -64,16 +64,16 @@ await tracker.record(event); // accumulates into the tenant's CostAccount
 
 ## Exports
 
-| Export | Kind | Description |
-|--------|------|-------------|
-| `CostCalculator` | Interface | `calculate(event, account) → number` |
-| `CostTracker` | Interface | `record(event)` + `getAccount(tenantId)` |
-| `UsageEventEmitter` | Interface | `emit(event)` — async, non-blocking |
-| `CostAccount` | Interface | `tenantId`, `totalCost`, `totalCalls`, `totalInputTokens`, `totalOutputTokens` |
-| `UsageEvent` | Interface | Event payload: `tenantId`, `itemName`, `itemType`, `inputTokens`, `outputTokens`, `timestamp` |
-| `DefaultCostCalculator` | Class | Per-call + per-token + tiered cost calculation |
-| `InMemoryCostTracker` | Class | LRU-bounded in-memory cost accumulator |
-| `CallbackUsageEmitter` | Class | Invoke a user callback for each usage event |
+| Export                  | Kind      | Description                                                                                   |
+| ----------------------- | --------- | --------------------------------------------------------------------------------------------- |
+| `CostCalculator`        | Interface | `calculate(event, account) → number`                                                          |
+| `CostTracker`           | Interface | `record(event)` + `getAccount(tenantId)`                                                      |
+| `UsageEventEmitter`     | Interface | `emit(event)` — async, non-blocking                                                           |
+| `CostAccount`           | Interface | `tenantId`, `totalCost`, `totalCalls`, `totalInputTokens`, `totalOutputTokens`                |
+| `UsageEvent`            | Interface | Event payload: `tenantId`, `itemName`, `itemType`, `inputTokens`, `outputTokens`, `timestamp` |
+| `DefaultCostCalculator` | Class     | Per-call + per-token + tiered cost calculation                                                |
+| `InMemoryCostTracker`   | Class     | LRU-bounded in-memory cost accumulator                                                        |
+| `CallbackUsageEmitter`  | Class     | Invoke a user callback for each usage event                                                   |
 
 ### Pricing Evaluation Order
 

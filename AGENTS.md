@@ -121,10 +121,11 @@ pnpm clean
 ## Release Flow
 
 1. Create a changeset: `pnpm changeset` (interactive — pick packages, bump type, write summary)
-2. Commit the generated `.changeset/*.md` file
-3. On merge to `main`, CI opens a "Version Packages" PR via `changesets/action`
-4. Review the version bumps and auto-generated CHANGELOGs
-5. Merge the Version Packages PR → packages publish to npm + GitHub Packages
+2. Commit the generated `.changeset/*.md` file and merge the change PR after CI passes.
+3. Dispatch `release.yml` from `main` to create or update the "Version Packages" PR.
+4. Review the version bumps and CHANGELOGs, wait for CI, and merge the Version Packages PR.
+5. Dispatch `release.yml` again to publish through GitHub OIDC with provenance and mirror to GitHub Packages.
+6. Verify npm versions, tags, releases, provenance, and the idempotent package mirror.
 
 ## Protocol Integration
 

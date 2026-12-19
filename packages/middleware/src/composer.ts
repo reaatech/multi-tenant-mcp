@@ -1,7 +1,11 @@
 import type { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import type { VisibilityEngine } from '@reaatech/multi-tenant-mcp-tool-visibility';
 import { VisibilityEngineImpl } from '@reaatech/multi-tenant-mcp-tool-visibility';
-import { MiddlewareError, MiddlewareErrorCode } from '@reaatech/multi-tenant-mcp-types';
+import {
+  assertValidTenantId,
+  MiddlewareError,
+  MiddlewareErrorCode,
+} from '@reaatech/multi-tenant-mcp-types';
 import type { CreateMultiTenantMiddleware, MultiTenantMiddleware } from './types.js';
 
 type RawHandler = (request: unknown) => unknown | Promise<unknown>;
@@ -55,6 +59,13 @@ export const createMultiTenantMiddleware: CreateMultiTenantMiddleware = (
         }
 
         const tenantId = tenantContext.tenantId;
+        try {
+          assertValidTenantId(tenantId);
+        } catch {
+          logger?.warn('Tenant resolution failed', { method });
+          metrics?.errors.increment({ method, type: 'unauthorized' });
+          throw new MiddlewareError(MiddlewareErrorCode.Unauthorized, 'Invalid tenant identity');
+        }
         metrics?.requests.increment({ method, tenantId });
 
         logger?.debug('Tenant resolved', { tenantId, method });
@@ -143,7 +154,16 @@ export const createMultiTenantMiddleware: CreateMultiTenantMiddleware = (
           metrics?.toolUsage.increment({ tenantId, method, itemName });
 
           if (config.costCalculator || config.usageEmitter) {
-            const tokenCounts = config.tokenExtractor?.(result);
+            let tokenCounts: { inputTokens?: number; outputTokens?: number } | undefined;
+            try {
+              tokenCounts = config.tokenExtractor?.(result);
+            } catch (error) {
+              logger?.error('Token extraction failed', {
+                tenantId,
+                itemName,
+                error: String(error),
+              });
+            }
             const event = {
               tenantId,
               itemName,
@@ -154,17 +174,26 @@ export const createMultiTenantMiddleware: CreateMultiTenantMiddleware = (
             };
 
             if (config.costCalculator && config.costTracker) {
-              const account = config.costTracker.getAccount(tenantId);
-              const cost = config.costCalculator.calculate(event, account);
-              config.costTracker.recordEvent(event, cost);
+              try {
+                const account = config.costTracker.getAccount(tenantId);
+                const cost = config.costCalculator.calculate(event, account);
+                config.costTracker.recordEvent(event, cost);
+              } catch (error) {
+                logger?.error('Cost accounting failed', {
+                  tenantId,
+                  itemName,
+                  error: String(error),
+                });
+                metrics?.errors.increment({ tenantId, method, type: 'cost_accounting' });
+              }
             }
 
             if (config.usageEmitter) {
-              void Promise.resolve(config.usageEmitter.emit(event)).catch((err: unknown) => {
+              void Promise.resolve(config.usageEmitter.emit(event)).catch((error: unknown) => {
                 logger?.error('Usage event emission failed', {
                   tenantId,
                   itemName,
-                  error: String(err),
+                  error: String(error),
                 });
               });
             }
@@ -177,38 +206,38 @@ export const createMultiTenantMiddleware: CreateMultiTenantMiddleware = (
   };
 };
 
-async function filterListResult(
-  result: unknown,
+async function filterListResult<T>(
+  result: T,
   engine: VisibilityEngine,
   tenantId: string,
   listKey: string,
   itemKey: string,
-): Promise<unknown> {
-  const typed = result as Record<string, Array<Record<string, string>> | undefined>;
-  const items = typed[listKey];
-  if (items) {
-    const names = items.map((item) => item[itemKey]);
-    const visible = await engine.filter(names, tenantId);
-    return {
-      ...typed,
-      [listKey]: items.filter((item) => visible.includes(item[itemKey])),
-    };
-  }
-  return typed;
+): Promise<T> {
+  if (typeof result !== 'object' || result === null) return result;
+  const record = result as Record<string, unknown>;
+  const items = record[listKey];
+  if (!Array.isArray(items)) return result;
+  const objectItems = items.filter(
+    (item): item is Record<string, unknown> => typeof item === 'object' && item !== null,
+  );
+  const names = objectItems.map((item) => String(item[itemKey] ?? ''));
+  const visible = new Set(await engine.filter(names, tenantId));
+  return {
+    ...record,
+    [listKey]: objectItems.filter((item) => visible.has(String(item[itemKey] ?? ''))),
+  } as T;
 }
 
 function extractItemName(method: string, request: unknown): string | undefined {
-  const req = request as { params?: { name?: string; uri?: string } };
-  switch (method) {
-    case 'tools/call':
-      return req.params?.name;
-    case 'resources/read':
-      return req.params?.uri;
-    case 'prompts/get':
-      return req.params?.name;
-    default:
-      return undefined;
+  if (typeof request !== 'object' || request === null) return undefined;
+  const params = (request as Record<string, unknown>).params;
+  if (typeof params !== 'object' || params === null) return undefined;
+  const values = params as Record<string, unknown>;
+  const value = method === 'resources/read' ? values.uri : values.name;
+  if (method !== 'tools/call' && method !== 'resources/read' && method !== 'prompts/get') {
+    return undefined;
   }
+  return typeof value === 'string' ? value : undefined;
 }
 
 function methodToItemType(method: string): 'tool' | 'resource' | 'prompt' {

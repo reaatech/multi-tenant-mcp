@@ -1,4 +1,4 @@
-import { BoundedMap } from '@reaatech/multi-tenant-mcp-types';
+import { assertValidTenantId, BoundedMap } from '@reaatech/multi-tenant-mcp-types';
 import type { CostAccount, CostCalculator, CostTracker, UsageEvent } from './types.js';
 
 export interface InMemoryCostTrackerOptions {
@@ -31,10 +31,13 @@ export class InMemoryCostTracker implements CostTracker {
   }
 
   getAccount(tenantId: string): CostAccount {
-    return this.accounts.get(tenantId) ?? emptyAccount(tenantId);
+    assertValidTenantId(tenantId);
+    const account = this.accounts.get(tenantId);
+    return account ? { ...account } : emptyAccount(tenantId);
   }
 
   recordEvent(event: UsageEvent, cost: number): void {
+    assertValidTenantId(event.tenantId);
     const existing = this.accounts.get(event.tenantId) ?? emptyAccount(event.tenantId);
     this.accounts.set(event.tenantId, applyEvent(existing, event, cost));
   }
@@ -45,6 +48,7 @@ export class InMemoryCostTracker implements CostTracker {
    * construction time.
    */
   record(event: UsageEvent): number {
+    assertValidTenantId(event.tenantId);
     if (!this.calculator) {
       throw new Error(
         'InMemoryCostTracker.record requires a calculator; pass one to the constructor or use recordEvent(event, cost)',
@@ -68,11 +72,21 @@ function emptyAccount(tenantId: string): CostAccount {
 }
 
 function applyEvent(account: CostAccount, event: UsageEvent, cost: number): CostAccount {
+  if (!Number.isFinite(cost) || cost < 0)
+    throw new RangeError('cost must be non-negative and finite');
+  const inputTokens = event.inputTokens ?? 0;
+  const outputTokens = event.outputTokens ?? 0;
+  if (!Number.isSafeInteger(inputTokens) || inputTokens < 0) {
+    throw new RangeError('inputTokens must be a non-negative safe integer');
+  }
+  if (!Number.isSafeInteger(outputTokens) || outputTokens < 0) {
+    throw new RangeError('outputTokens must be a non-negative safe integer');
+  }
   return {
     tenantId: account.tenantId,
     totalCost: account.totalCost + cost,
     totalCalls: account.totalCalls + 1,
-    totalInputTokens: account.totalInputTokens + (event.inputTokens ?? 0),
-    totalOutputTokens: account.totalOutputTokens + (event.outputTokens ?? 0),
+    totalInputTokens: account.totalInputTokens + inputTokens,
+    totalOutputTokens: account.totalOutputTokens + outputTokens,
   };
 }

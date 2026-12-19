@@ -49,3 +49,8 @@ export class MiddlewareError extends Error {
 }
 
 export { BoundedMap } from './bounded-map.js';
+export {
+  assertValidTenantId,
+  MAX_TENANT_ID_LENGTH,
+  TENANT_ID_PATTERN,
+} from './tenant-id.js';

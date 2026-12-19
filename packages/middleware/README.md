@@ -36,9 +36,16 @@ pnpm add @reaatech/multi-tenant-mcp-middleware @modelcontextprotocol/sdk
 ```typescript
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { createMultiTenantMiddleware } from '@reaatech/multi-tenant-mcp-middleware';
-import { HeaderTenantResolver, TenantContextStore } from '@reaatech/multi-tenant-mcp-tenant-resolver';
+import {
+  HeaderTenantResolver,
+  TenantContextStore,
+} from '@reaatech/multi-tenant-mcp-tenant-resolver';
 import { DefaultRateLimiter, MemoryRateLimitStore } from '@reaatech/multi-tenant-mcp-rate-limiter';
-import { DefaultCostCalculator, InMemoryCostTracker, CallbackUsageEmitter } from '@reaatech/multi-tenant-mcp-cost-accounting';
+import {
+  DefaultCostCalculator,
+  InMemoryCostTracker,
+  CallbackUsageEmitter,
+} from '@reaatech/multi-tenant-mcp-cost-accounting';
 import { ConsoleTenantLogger, MetricsCollector } from '@reaatech/multi-tenant-mcp-observability';
 
 const store = new TenantContextStore();
@@ -104,30 +111,30 @@ For every MCP request, the middleware enforces:
 
 ## Exports
 
-| Export | Kind | Description |
-|--------|------|-------------|
-| `createMultiTenantMiddleware` | Function | Compose the full middleware stack from config |
+| Export                        | Kind      | Description                                                            |
+| ----------------------------- | --------- | ---------------------------------------------------------------------- |
+| `createMultiTenantMiddleware` | Function  | Compose the full middleware stack from config                          |
 | `MultiTenantMiddlewareConfig` | Interface | Configuration object — all fields optional except `tenantContextStore` |
-| `MultiTenantMiddleware` | Interface | Returned object with `handle(server, method, handler)` |
-| `RequestHandler<T>` | Type | `(request: T) => T \| Promise<T>` |
+| `MultiTenantMiddleware`       | Interface | Returned object with `handle(server, method, handler)`                 |
+| `RequestHandler<T>`           | Type      | `(request: T) => T \| Promise<T>`                                      |
 
 ### Configuration Options
 
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `tenantContextStore` | `TenantContextStore` | **Yes** | ALS-backed store for tenant context propagation |
-| `tenantResolver` | `TenantResolver` | No | Resolver called on each request to identify the tenant |
-| `rateLimiter` | `RateLimiter` | No | Rate limiting engine (default: no-op) |
-| `toolVisibility` | `Record<string, VisibilityPolicy>` | No | Per-tenant tool visibility policies |
-| `resourceVisibility` | `Record<string, VisibilityPolicy>` | No | Per-tenant resource visibility policies |
-| `promptVisibility` | `Record<string, VisibilityPolicy>` | No | Per-tenant prompt visibility policies |
-| `costCalculator` | `CostCalculator` | No | Pricing model for usage-based billing |
-| `costTracker` | `CostTracker` | No | In-memory cost accumulator |
-| `usageEmitter` | `UsageEventEmitter` | No | Callback for forwarding usage events externally |
-| `artifactStore` | `ArtifactStore` | No | Tenant-scoped storage backend |
-| `configStore` | `TenantConfigStore` | No | Per-tenant configuration store |
-| `logger` | `TenantLogger` | No | Structured logger (default: silent) |
-| `metrics` | `MetricsCollector` | No | Metrics collector (default: no-op) |
+| Property             | Type                               | Required | Description                                            |
+| -------------------- | ---------------------------------- | -------- | ------------------------------------------------------ |
+| `tenantContextStore` | `TenantContextStore`               | **Yes**  | ALS-backed store for tenant context propagation        |
+| `tenantResolver`     | `TenantResolver`                   | No       | Resolver called on each request to identify the tenant |
+| `rateLimiter`        | `RateLimiter`                      | No       | Rate limiting engine (default: no-op)                  |
+| `toolVisibility`     | `Record<string, VisibilityPolicy>` | No       | Per-tenant tool visibility policies                    |
+| `resourceVisibility` | `Record<string, VisibilityPolicy>` | No       | Per-tenant resource visibility policies                |
+| `promptVisibility`   | `Record<string, VisibilityPolicy>` | No       | Per-tenant prompt visibility policies                  |
+| `costCalculator`     | `CostCalculator`                   | No       | Pricing model for usage-based billing                  |
+| `costTracker`        | `CostTracker`                      | No       | In-memory cost accumulator                             |
+| `usageEmitter`       | `UsageEventEmitter`                | No       | Callback for forwarding usage events externally        |
+| `artifactStore`      | `ArtifactStore`                    | No       | Tenant-scoped storage backend                          |
+| `configStore`        | `TenantConfigStore`                | No       | Per-tenant configuration store                         |
+| `logger`             | `TenantLogger`                     | No       | Structured logger (default: silent)                    |
+| `metrics`            | `MetricsCollector`                 | No       | Metrics collector (default: no-op)                     |
 
 ## Related Packages
 
