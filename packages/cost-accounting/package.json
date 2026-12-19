@@ -1,6 +1,6 @@
 {
   "name": "@reaatech/multi-tenant-mcp-cost-accounting",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Per-tenant cost tracking and accounting for multi-tenant MCP",
   "license": "MIT",
   "author": "Rick Somers <rick@reaatech.com> (https://reaatech.com)",

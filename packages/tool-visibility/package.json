@@ -1,6 +1,6 @@
 {
   "name": "@reaatech/multi-tenant-mcp-tool-visibility",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Per-tenant tool and resource visibility control for multi-tenant MCP",
   "license": "MIT",
   "author": "Rick Somers <rick@reaatech.com> (https://reaatech.com)",
