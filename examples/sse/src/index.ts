@@ -15,10 +15,13 @@ const app = express();
 const logger = new ConsoleTenantLogger();
 const metrics = new MetricsCollector();
 
-const jwtSecret = process.env.JWT_SECRET ?? 'change-me';
+const jwtSecret = process.env.JWT_SECRET;
+if (process.env.NODE_ENV === 'production' && !jwtSecret) {
+  throw new Error('JWT_SECRET is required in production');
+}
 const tenantResolver = new JWTTenantResolver({
   claim: 'tenant_id',
-  secret: jwtSecret,
+  secret: jwtSecret ?? 'local-development-only',
 });
 
 const rateLimitStore = new MemoryRateLimitStore({
@@ -26,6 +29,10 @@ const rateLimitStore = new MemoryRateLimitStore({
   tokensPerMinute: 10_000,
 });
 const costTracker = new InMemoryCostTracker();
+
+app.get('/health', (_req, res) => {
+  res.json({ status: 'ok' });
+});
 
 app.get('/sse', async (req, res) => {
   const transport = new SSEServerTransport('/messages', res);

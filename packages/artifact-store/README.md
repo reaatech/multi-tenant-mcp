@@ -45,7 +45,12 @@ import {
 // Filesystem (development)
 const store = new FileSystemArtifactStore({ baseDir: '/data/artifacts' });
 
-await store.put('tenant-a', 'report.json', Buffer.from(JSON.stringify({ value: 42 })), 'application/json');
+await store.put(
+  'tenant-a',
+  'report.json',
+  Buffer.from(JSON.stringify({ value: 42 })),
+  'application/json',
+);
 
 const data = await store.get('tenant-a', 'report.json'); // Buffer
 const exists = await store.exists('tenant-b', 'report.json'); // false — isolated
@@ -70,14 +75,14 @@ const store = new S3ArtifactStore(s3, 'my-bucket', 'artifacts');
 
 ## Exports
 
-| Export | Kind | Description |
-|--------|------|-------------|
-| `Artifact` | Interface | Stored artifact: `id`, `tenantId`, `name`, `contentType`, `size`, `createdAt`, `updatedAt`, `metadata` |
-| `ArtifactStore` | Interface | Contract: `put`, `get`, `list`, `delete`, `exists` |
-| `StorageQuota` | Interface | `maxBytes`, `maxCount` per tenant |
-| `FileSystemArtifactStore` | Class | Filesystem-backed storage with path safety |
-| `S3ArtifactStore` | Class | S3-backed storage (requires `@aws-sdk/client-s3`) |
-| `ArtifactLifecycleManager` | Class | TTL-based cleanup of artifacts older than `maxAgeMs` |
+| Export                     | Kind      | Description                                                                                            |
+| -------------------------- | --------- | ------------------------------------------------------------------------------------------------------ |
+| `Artifact`                 | Interface | Stored artifact: `id`, `tenantId`, `name`, `contentType`, `size`, `createdAt`, `updatedAt`, `metadata` |
+| `ArtifactStore`            | Interface | Contract: `put`, `get`, `list`, `delete`, `exists`                                                     |
+| `StorageQuota`             | Interface | `maxBytes`, `maxCount` per tenant                                                                      |
+| `FileSystemArtifactStore`  | Class     | Filesystem-backed storage with path safety                                                             |
+| `S3ArtifactStore`          | Class     | S3-backed storage (requires `@aws-sdk/client-s3`)                                                      |
+| `ArtifactLifecycleManager` | Class     | TTL-based cleanup of artifacts older than `maxAgeMs`                                                   |
 
 ## Related Packages
 

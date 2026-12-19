@@ -28,8 +28,8 @@ Please be respectful and constructive in your interactions. We are committed to 
 
 ### Prerequisites
 
-- Node.js 18+
-- pnpm 8+
+- Node.js 22.18+
+- pnpm 12.30+
 - Redis (for running integration tests)
 
 ### Installation
@@ -119,6 +119,7 @@ Follow [Conventional Commits](https://www.conventionalcommits.org/):
 - `chore:` — Build/config changes
 
 Example:
+
 ```
 feat: add Redis-backed rate limiter
 
@@ -140,17 +141,17 @@ Closes #42
 
 ```typescript
 // Example test structure
-describe("JWTTenantResolver", () => {
-  it("extracts tenant from JWT claim", () => {
-    const secret = "test-secret";
-    const token = sign({ tenant_id: "tenant-123" }, secret);
-    const resolver = new JWTTenantResolver({ claim: "tenant_id", secret });
+describe('JWTTenantResolver', () => {
+  it('extracts tenant from JWT claim', () => {
+    const secret = 'test-secret';
+    const token = sign({ tenant_id: 'tenant-123' }, secret);
+    const resolver = new JWTTenantResolver({ claim: 'tenant_id', secret });
 
     const context = resolver.resolve({
       headers: { authorization: `Bearer ${token}` },
     });
 
-    expect(context?.tenantId).toBe("tenant-123");
+    expect(context?.tenantId).toBe('tenant-123');
   });
 });
 ```

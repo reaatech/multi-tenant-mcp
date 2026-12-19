@@ -19,7 +19,7 @@ export class VisibilityEngineImpl<TPolicy extends BaseVisibilityPolicy>
   }
 
   async isVisible(itemName: string, tenantId: string): Promise<boolean> {
-    const policy = this.policies[tenantId] as TPolicy | undefined;
+    const policy = Object.hasOwn(this.policies, tenantId) ? this.policies[tenantId] : undefined;
 
     if (!policy) {
       return this.defaultVisible;
@@ -31,9 +31,9 @@ export class VisibilityEngineImpl<TPolicy extends BaseVisibilityPolicy>
       case 'deny':
         return !(policy.items?.includes(itemName) ?? false);
       case 'dynamic':
-        return policy.evaluator ? await policy.evaluator(itemName, tenantId) : this.defaultVisible;
+        return policy.evaluator ? await policy.evaluator(itemName, tenantId) : false;
       default:
-        return this.defaultVisible;
+        return false;
     }
   }
 }

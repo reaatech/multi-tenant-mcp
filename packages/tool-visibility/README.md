@@ -49,18 +49,18 @@ engine.isVisible('tenant-c:my-tool', 'tenant-c'); // true (dynamic match)
 
 ## Exports
 
-| Export | Kind | Description |
-|--------|------|-------------|
-| `VisibilityEngine` | Interface | `isVisible(itemName, tenantId) → boolean` |
-| `VisibilityPolicy` | Type | `{ type: 'allow' \| 'deny' \| 'dynamic', items?, evaluator? }` |
-| `VisibilityEngineImpl` | Class | Default implementation with allow-list, deny-list, and dynamic evaluation |
+| Export                 | Kind      | Description                                                               |
+| ---------------------- | --------- | ------------------------------------------------------------------------- |
+| `VisibilityEngine`     | Interface | `isVisible(itemName, tenantId) → boolean`                                 |
+| `VisibilityPolicy`     | Type      | `{ type: 'allow' \| 'deny' \| 'dynamic', items?, evaluator? }`            |
+| `VisibilityEngineImpl` | Class     | Default implementation with allow-list, deny-list, and dynamic evaluation |
 
 ### Visibility Policy Types
 
-| Policy | Behaviour |
-|--------|-----------|
-| `{ type: 'allow', items: [...] }` | Only listed items are visible; everything else is denied |
-| `{ type: 'deny', items: [...] }` | All items are visible except the listed ones |
+| Policy                               | Behaviour                                                     |
+| ------------------------------------ | ------------------------------------------------------------- |
+| `{ type: 'allow', items: [...] }`    | Only listed items are visible; everything else is denied      |
+| `{ type: 'deny', items: [...] }`     | All items are visible except the listed ones                  |
 | `{ type: 'dynamic', evaluator: fn }` | The `evaluator` function is called for every visibility check |
 
 ## Related Packages

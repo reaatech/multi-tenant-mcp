@@ -41,17 +41,17 @@ handlers.
 
 Each concern is a standalone publishable package under `packages/`:
 
-| Package | Directory | Description |
-|---------|-----------|-------------|
-| `@reaatech/multi-tenant-mcp-types` | `packages/types` | Shared types, error codes, `BoundedMap` |
-| `@reaatech/multi-tenant-mcp-tenant-resolver` | `packages/tenant-resolver` | Tenant identity resolution |
-| `@reaatech/multi-tenant-mcp-rate-limiter` | `packages/rate-limiter` | Per-tenant rate limiting |
-| `@reaatech/multi-tenant-mcp-tool-visibility` | `packages/tool-visibility` | Visibility policies |
-| `@reaatech/multi-tenant-mcp-cost-accounting` | `packages/cost-accounting` | Cost tracking and billing |
-| `@reaatech/multi-tenant-mcp-artifact-store` | `packages/artifact-store` | Tenant-isolated storage |
-| `@reaatech/multi-tenant-mcp-config-isolation` | `packages/config-isolation` | Config validation and migration |
-| `@reaatech/multi-tenant-mcp-observability` | `packages/observability` | Logging and metrics |
-| `@reaatech/multi-tenant-mcp-middleware` | `packages/middleware` | Composable middleware composer |
+| Package                                       | Directory                   | Description                             |
+| --------------------------------------------- | --------------------------- | --------------------------------------- |
+| `@reaatech/multi-tenant-mcp-types`            | `packages/types`            | Shared types, error codes, `BoundedMap` |
+| `@reaatech/multi-tenant-mcp-tenant-resolver`  | `packages/tenant-resolver`  | Tenant identity resolution              |
+| `@reaatech/multi-tenant-mcp-rate-limiter`     | `packages/rate-limiter`     | Per-tenant rate limiting                |
+| `@reaatech/multi-tenant-mcp-tool-visibility`  | `packages/tool-visibility`  | Visibility policies                     |
+| `@reaatech/multi-tenant-mcp-cost-accounting`  | `packages/cost-accounting`  | Cost tracking and billing               |
+| `@reaatech/multi-tenant-mcp-artifact-store`   | `packages/artifact-store`   | Tenant-isolated storage                 |
+| `@reaatech/multi-tenant-mcp-config-isolation` | `packages/config-isolation` | Config validation and migration         |
+| `@reaatech/multi-tenant-mcp-observability`    | `packages/observability`    | Logging and metrics                     |
+| `@reaatech/multi-tenant-mcp-middleware`       | `packages/middleware`       | Composable middleware composer          |
 
 ### Dependency Graph
 
@@ -73,15 +73,18 @@ types ◀── rate-limiter
 **Purpose:** Extract and validate tenant identity from incoming requests.
 
 **Interfaces:**
+
 - `TenantResolver` — Strategy interface for tenant extraction
 - `TenantContext` — Represents the resolved tenant with metadata
 
 **Implementations:**
+
 - `JWTTenantResolver` — Extracts tenant from JWT claims (e.g., `tenant_id`, `org_id`)
 - `APIKeyTenantResolver` — Maps API keys to tenants
 - `HeaderTenantResolver` — Extracts tenant from custom headers
 
 **Flow:**
+
 ```
 Request → Auth Context → Tenant Resolver → TenantContext → Middleware Chain
 ```
@@ -91,18 +94,22 @@ Request → Auth Context → Tenant Resolver → TenantContext → Middleware Ch
 **Purpose:** Enforce per-tenant rate limits to prevent resource abuse.
 
 **Interfaces:**
+
 - `RateLimitStore` — Storage backend for rate limit counters
 - `RateLimiter` — Core rate limiting engine
 
 **Implementations:**
+
 - `MemoryRateLimitStore` — In-memory storage (development/testing)
 - `RedisRateLimitStore` — Redis-backed storage (production, distributed)
 
 **Algorithm:**
+
 - Fixed-window counter, one window per minute. Simple and
   memory-efficient; suitable for typical per-tenant quotas.
 
 **Configuration:**
+
 ```typescript
 interface RateLimitConfig {
   requestsPerMinute: number;
@@ -115,15 +122,20 @@ interface RateLimitConfig {
 **Purpose:** Control which MCP tools, resources, and prompts each tenant can access.
 
 **Policy Types:**
+
 - **Allow-list** — Tenant sees only explicitly listed items
 - **Deny-list** — Tenant sees all items except explicitly denied ones
 - **Dynamic** — Item visibility evaluated at runtime based on tenant state
 
 **Example:**
+
 ```typescript
 const policies: Record<string, VisibilityPolicy> = {
   'tenant-a': { type: 'allow', items: ['tool-1', 'tool-2', 'tool-3', 'tool-4', 'tool-5'] },
-  'tenant-b': { type: 'allow', items: ['tool-3', 'tool-4', 'tool-5', 'tool-6', 'tool-7', 'tool-8'] },
+  'tenant-b': {
+    type: 'allow',
+    items: ['tool-3', 'tool-4', 'tool-5', 'tool-6', 'tool-7', 'tool-8'],
+  },
 };
 ```
 
@@ -135,16 +147,19 @@ The same allow-list / deny-list / dynamic patterns apply to resources
 **Purpose:** Track tenant usage for billing and analytics.
 
 **Interfaces:**
+
 - `CostAccount` — Tracks costs for a tenant
 - `UsageEvent` — Represents a billable event
 - `CostCalculator` — Defines pricing rules
 
 **Pricing Models:**
+
 - **Per-call** — Fixed cost per tool invocation
 - **Per-token** — Cost based on input/output tokens
 - **Tiered** — Volume-based pricing with discounts
 
 **Event Flow:**
+
 ```
 Tool Call → Usage Event → Cost Calculator → Cost Account → Storage/Export
 ```
@@ -154,10 +169,12 @@ Tool Call → Usage Event → Cost Calculator → Cost Account → Storage/Expor
 **Purpose:** Provide tenant-scoped storage for files and artifacts.
 
 **Implementations:**
+
 - `FileSystemArtifactStore` — Local filesystem (development)
 - `S3ArtifactStore` — AWS S3 (production)
 
 **Isolation Strategy:**
+
 - Namespace prefixing: `artifacts/{tenant-id}/{artifact-id}`
 - Path traversal prevention built into the store layer
 - Access control enforced at middleware layer
@@ -167,10 +184,12 @@ Tool Call → Usage Event → Cost Calculator → Cost Account → Storage/Expor
 **Purpose:** Ensure tenant configurations are isolated and validated.
 
 **Interfaces:**
+
 - `TenantConfigStore` — Storage for tenant configurations
 - `ConfigValidator` — Validates config against schema
 
 **Isolation Guarantees:**
+
 - Configurations loaded per-request with tenant context
 - No shared mutable state between tenants
 - Validation prevents invalid configurations
@@ -188,7 +207,10 @@ import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { createMultiTenantMiddleware } from '@reaatech/multi-tenant-mcp-middleware';
 import { JWTTenantResolver, TenantContextStore } from '@reaatech/multi-tenant-mcp-tenant-resolver';
 import { DefaultRateLimiter, RedisRateLimitStore } from '@reaatech/multi-tenant-mcp-rate-limiter';
-import { DefaultCostCalculator, InMemoryCostTracker } from '@reaatech/multi-tenant-mcp-cost-accounting';
+import {
+  DefaultCostCalculator,
+  InMemoryCostTracker,
+} from '@reaatech/multi-tenant-mcp-cost-accounting';
 import { S3ArtifactStore } from '@reaatech/multi-tenant-mcp-artifact-store';
 
 const server = new Server({ name: 'my-server', version: '1.0.0' });
@@ -196,7 +218,11 @@ const store = new TenantContextStore();
 
 const mt = createMultiTenantMiddleware({
   tenantContextStore: store,
-  rateLimiter: new DefaultRateLimiter(new RedisRateLimitStore(redis, { /* ... */ })),
+  rateLimiter: new DefaultRateLimiter(
+    new RedisRateLimitStore(redis, {
+      /* ... */
+    }),
+  ),
   toolVisibility: policies,
   costCalculator: new DefaultCostCalculator(pricing),
   costTracker: new InMemoryCostTracker(),
@@ -213,6 +239,7 @@ mt.handle(server, 'prompts/get', getPromptHandler);
 ```
 
 Under the hood, the wrapper:
+
 1. Intercepts every incoming request
 2. Reads the connection-scoped tenant context from
    `TenantContextStore` (populated at the transport boundary)
@@ -237,7 +264,9 @@ const minimal = createMultiTenantMiddleware({
 });
 
 // Use full stack
-const full = createMultiTenantMiddleware({ /* all options */ });
+const full = createMultiTenantMiddleware({
+  /* all options */
+});
 ```
 
 ## Connection & Request Lifecycle
@@ -278,6 +307,7 @@ For each request on an established connection:
 ## Data Flow
 
 ### Tenant Identification
+
 ```
 HTTP Request
     ↓
@@ -293,6 +323,7 @@ Create TenantContext
 ```
 
 ### Rate Limiting
+
 ```
 Tool Call Request
     ↓
@@ -305,6 +336,7 @@ If OK → Increment Counter → Proceed
 ```
 
 ### Cost Tracking
+
 ```
 Tool Execution Complete
     ↓
@@ -320,12 +352,14 @@ Emit Event (for billing/analytics)
 ## Security Considerations
 
 ### Tenant Isolation
+
 - **Auth Boundary** — Tenant resolved from verified auth context
 - **Data Boundary** — All data access scoped to tenant ID
 - **Config Boundary** — Configurations loaded per-tenant
 - **Storage Boundary** — Artifact paths namespaced by tenant
 
 ### Attack Mitigation
+
 - **Tenant Hijacking** — Validate tenant ID against auth context
 - **Rate Limit Bypass** — Use distributed rate limiting (Redis)
 - **Tool Access Escalation** — Enforce visibility at middleware layer
@@ -334,12 +368,14 @@ Emit Event (for billing/analytics)
 ## Performance Considerations
 
 ### Latency
+
 - Tenant resolution: <1ms (in-memory cache)
 - Rate limit check: <2ms (Redis)
 - Tool filtering: <1ms (in-memory)
 - Total overhead: <5ms per request
 
 ### Scalability
+
 - **Stateless Design** — Middleware state stored externally (Redis, DB)
 - **Horizontal Scaling** — Any number of MCP server instances
 - **Distributed Rate Limiting** — Redis cluster support
@@ -362,17 +398,18 @@ custom JSON-RPC error codes in the `-32000` to `-32099` range (server error rese
 
 ### JSON-RPC Error Mapping
 
-| Failure | JSON-RPC Code | Message | Meaning |
-|---------|---------------|---------|---------|
-| Tenant resolution failure | `-32001` | `MiddlewareErrorCode.Unauthorized` | Invalid or missing auth |
-| Rate limit exceeded | `-32002` | `MiddlewareErrorCode.RateLimitExceeded` | Quota exhausted |
-| Tool not visible | `-32003` | `MiddlewareErrorCode.ToolForbidden` | Access denied |
-| Resource not visible | `-32004` | `MiddlewareErrorCode.ResourceForbidden` | Access denied |
-| Prompt not visible | `-32005` | `MiddlewareErrorCode.PromptForbidden` | Access denied |
-| Storage error | `-32603` | `MiddlewareErrorCode.InternalError` | Backend failure |
-| Config load failure | `-32603` | `MiddlewareErrorCode.InternalError` | Backend failure |
+| Failure                   | JSON-RPC Code | Message                                 | Meaning                 |
+| ------------------------- | ------------- | --------------------------------------- | ----------------------- |
+| Tenant resolution failure | `-32001`      | `MiddlewareErrorCode.Unauthorized`      | Invalid or missing auth |
+| Rate limit exceeded       | `-32002`      | `MiddlewareErrorCode.RateLimitExceeded` | Quota exhausted         |
+| Tool not visible          | `-32003`      | `MiddlewareErrorCode.ToolForbidden`     | Access denied           |
+| Resource not visible      | `-32004`      | `MiddlewareErrorCode.ResourceForbidden` | Access denied           |
+| Prompt not visible        | `-32005`      | `MiddlewareErrorCode.PromptForbidden`   | Access denied           |
+| Storage error             | `-32603`      | `MiddlewareErrorCode.InternalError`     | Backend failure         |
+| Config load failure       | `-32603`      | `MiddlewareErrorCode.InternalError`     | Backend failure         |
 
 ### Recovery Strategies
+
 - Graceful degradation when optional services unavailable
 - Fallback to default rate limits if Redis unavailable
 - Circuit breaker pattern for external service calls
@@ -381,6 +418,7 @@ custom JSON-RPC error codes in the `-32000` to `-32099` range (server error rese
 ## Extensibility
 
 ### Plugin Architecture
+
 The system is designed for extension:
 
 - **Custom Tenant Resolvers** — Implement `TenantResolver` interface
@@ -389,7 +427,9 @@ The system is designed for extension:
 - **Custom Pricing Models** — Implement `CostCalculator` interface
 
 ### Event System
+
 Emit events for external processing:
+
 - `tenant.resolved` — Tenant identified
 - `rate.limit.exceeded` — Rate limit hit
 - `tool.called` — Tool invocation
@@ -399,6 +439,7 @@ Emit events for external processing:
 ## Configuration
 
 ### Environment Variables
+
 ```
 MTM_REDIS_URL=redis://localhost:6379
 MTM_S3_BUCKET=tenant-artifacts
@@ -408,6 +449,7 @@ MTM_JWT_AUDIENCE=api.example.com
 ```
 
 ### Programmatic Configuration
+
 ```typescript
 const store = new TenantContextStore();
 
@@ -426,6 +468,7 @@ const middleware = createMultiTenantMiddleware({
 ## Monitoring & Observability
 
 ### Metrics
+
 - Requests per tenant
 - Rate limit hits per tenant
 - Tool usage distribution
@@ -433,11 +476,13 @@ const middleware = createMultiTenantMiddleware({
 - Storage usage per tenant
 
 ### Logging
+
 - Structured logs with tenant context
 - Request tracing with tenant ID
 - Error logging with full context
 
 ### Health Checks
+
 - Redis connectivity
 - Storage backend health
 - Database connectivity
@@ -446,16 +491,19 @@ const middleware = createMultiTenantMiddleware({
 ## Deployment Patterns
 
 ### Single Region
+
 ```
 Load Balancer → MCP Server Instances (with middleware) → Redis + S3 + DB
 ```
 
 ### Multi-Region
+
 ```
 Regional Load Balancers → Regional MCP Servers → Regional Redis + Global S3 + Global DB
 ```
 
 ### Serverless
+
 ```
 API Gateway → Lambda Functions (with middleware) → Redis + S3 + DB
 ```
@@ -463,17 +511,20 @@ API Gateway → Lambda Functions (with middleware) → Redis + S3 + DB
 ## Testing Strategy
 
 ### Unit Tests
+
 - Co-located with source: `src/foo.test.ts` in each package
 - Mock external dependencies
 - Run via `pnpm test` (Turborepo orchestrates per-package vitest)
 
 ### Integration / E2E Tests
+
 - Live in `e2e/` workspace package
 - Multi-tenant isolation tests
 - End-to-end request flow tests
 - Performance benchmarks
 
 ### Security Tests
+
 - Tenant isolation verification
 - Auth bypass attempts
 - Rate limit bypass attempts

@@ -1,5 +1,6 @@
-import { BoundedMap } from '@reaatech/multi-tenant-mcp-types';
+import { assertValidTenantId, BoundedMap } from '@reaatech/multi-tenant-mcp-types';
 import type { RateLimitConfig, RateLimitResult, RateLimitStore } from './types.js';
+import { assertValidRateLimitConfig, assertValidTokenCount } from './validation.js';
 
 interface TenantBucket {
   requests: number;
@@ -33,11 +34,14 @@ export class MemoryRateLimitStore implements RateLimitStore {
     private readonly config: RateLimitConfig,
     options: MemoryRateLimitStoreOptions = {},
   ) {
+    assertValidRateLimitConfig(config);
     this.windowMs = 60_000;
     this.buckets = new BoundedMap(options.maxTenants ?? 10_000);
   }
 
   check(tenantId: string, tokens: number, increment: boolean): RateLimitResult {
+    assertValidTenantId(tenantId);
+    assertValidTokenCount(tokens);
     const now = Date.now();
     const bucket = this.getBucket(tenantId, now);
 

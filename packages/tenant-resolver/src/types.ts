@@ -1,4 +1,5 @@
 import type { TenantContext } from '@reaatech/multi-tenant-mcp-types';
+import type { Algorithm } from 'jsonwebtoken';
 
 /**
  * Input to a tenant resolver. Carries the raw auth context from the
@@ -33,6 +34,8 @@ export interface JWTTenantResolverConfig {
   readonly audience?: string;
   /** Expected JWT issuer (optional validation) */
   readonly issuer?: string;
+  /** Allowed JWT signing algorithms (default: `HS256`) */
+  readonly algorithms?: readonly Algorithm[];
   /** Secret or public key for verifying the JWT signature */
   readonly secret: string;
   /**

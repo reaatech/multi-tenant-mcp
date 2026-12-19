@@ -101,22 +101,26 @@ Manage test execution and coverage analysis for the multi-tenant-mcp monorepo.
 ## Test Categories
 
 ### Unit Tests
+
 - Co-located with source: `packages/*/src/<module>.test.ts`
 - Mock external dependencies
 - Fast execution (<100ms per test)
 
 ### E2E / Integration Tests
+
 - Live in `e2e/src/` workspace package
 - End-to-end (`e2e/src/e2e/`), security (`e2e/src/security/`), performance (`e2e/src/performance/`)
 - Test fixtures in `e2e/fixtures/`
 - Use real external services where practical (Redis, S3)
 
 ### Security Tests
+
 - Tenant isolation verification
 - Auth bypass attempts
 - Rate limit bypass attempts
 
 ### Performance Tests
+
 - Rate limiting under load
 - Cost calculation accuracy
 - Storage operation latency

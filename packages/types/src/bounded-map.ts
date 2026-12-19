@@ -11,7 +11,7 @@ export class BoundedMap<K, V> {
   private readonly map = new Map<K, V>();
 
   constructor(private readonly maxSize: number) {
-    if (!Number.isFinite(maxSize) || maxSize < 1) {
+    if (!Number.isInteger(maxSize) || maxSize < 1) {
       throw new Error(`BoundedMap maxSize must be a positive integer, got ${String(maxSize)}`);
     }
   }

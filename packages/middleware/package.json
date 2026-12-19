@@ -40,20 +40,23 @@
     "@modelcontextprotocol/sdk": "^1.0.0"
   },
   "dependencies": {
-    "@reaatech/multi-tenant-mcp-types": "workspace:*",
-    "@reaatech/multi-tenant-mcp-tenant-resolver": "workspace:*",
-    "@reaatech/multi-tenant-mcp-rate-limiter": "workspace:*",
-    "@reaatech/multi-tenant-mcp-tool-visibility": "workspace:*",
-    "@reaatech/multi-tenant-mcp-cost-accounting": "workspace:*",
     "@reaatech/multi-tenant-mcp-artifact-store": "workspace:*",
     "@reaatech/multi-tenant-mcp-config-isolation": "workspace:*",
+    "@reaatech/multi-tenant-mcp-cost-accounting": "workspace:*",
     "@reaatech/multi-tenant-mcp-observability": "workspace:*",
-    "zod": "^4.4.3"
+    "@reaatech/multi-tenant-mcp-rate-limiter": "workspace:*",
+    "@reaatech/multi-tenant-mcp-tenant-resolver": "workspace:*",
+    "@reaatech/multi-tenant-mcp-tool-visibility": "workspace:*",
+    "@reaatech/multi-tenant-mcp-types": "workspace:*",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/node": "^25.9.1",
-    "tsup": "^8.4.0",
-    "typescript": "^6.0.3",
-    "vitest": "^4.1.6"
+    "@types/node": "^26.6.12",
+    "tsup": "^9.0.0",
+    "typescript": "npm:@typescript/typescript6@6.0.2",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22.18.0"
   }
 }

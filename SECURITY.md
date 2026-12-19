@@ -2,54 +2,33 @@
 
 ## Supported Versions
 
-`multi-tenant-mcp` follows semantic versioning. Security fixes land on
-the latest minor of each supported major. Older majors receive fixes
-only for critical issues.
-
-| Version | Status            |
-| ------- | ----------------- |
-| 1.x     | Supported         |
+Security fixes are provided for the latest published release of each `@reaatech/multi-tenant-mcp-*` package. Upgrade to the current release before requesting support.
 
 ## Reporting a Vulnerability
 
-**Do not** open a public GitHub issue for security reports.
+Use [GitHub private vulnerability reporting](https://github.com/reaatech/multi-tenant-mcp/security/advisories/new) or email rick@reaatech.com with the affected package/version, reproduction steps, impact, and available mitigations. Maintainers will coordinate remediation, release, and advisory publication before disclosure.
 
-Email `security@reaatech.com` with:
+## Supply Chain
 
-- A description of the issue and the component affected
-  (tenant resolver, artifact store, rate limiter, etc.)
-- Steps to reproduce, ideally with a minimal code sample
-- Your assessment of impact (data leak, DoS, auth bypass, ...)
-- Any proposed mitigation
-
-You can expect an acknowledgement within three business days and a
-status update within ten. Fixes for confirmed high-severity issues
-are shipped as a patch release; we coordinate disclosure with the
-reporter.
+- Packages are published from GitHub Actions through npm trusted publishing (OIDC), without long-lived npm tokens.
+- CI-published versions carry npm provenance attestations.
+- CI runs strict dependency auditing, Trivy, and standalone CodeQL.
 
 ## Threat Model
 
-This library's core value is tenant isolation. Reports are
-especially welcome for:
+This library's core value is tenant isolation. Reports are especially welcome for:
 
-- Path / object-key traversal that crosses tenant boundaries in
-  `FileSystemArtifactStore` or `S3ArtifactStore`.
-- Tenant-id injection or spoofing via headers, JWT claims, or
-  `AsyncLocalStorage` context.
-- Unbounded memory growth driven by caller-controlled identifiers
-  (rate limiter, cost tracker, metrics labels).
-- JWT handling: `alg:none` acceptance, signature bypass, claim
-  smuggling, audience/issuer check omissions.
-- Information leaks through logs, metrics labels, or emitted usage
-  events.
+- Path or object-key traversal that crosses tenant boundaries in artifact stores.
+- Tenant ID injection or spoofing through headers, JWT claims, or AsyncLocalStorage context.
+- Unbounded memory growth driven by caller-controlled identifiers.
+- JWT signature, algorithm, audience, or issuer bypasses.
+- Information leaks through logs, metrics labels, or emitted usage events.
+- Rate-limit or visibility-policy fail-open behavior.
 
-## Out of Scope
+## Security Model
 
-- Vulnerabilities in the MCP transport layer (`@modelcontextprotocol/sdk`).
-- Misuse of the public API that contradicts the documented invariants
-  (for example, calling a resolver without wiring
-  `TenantContextStore.run(...)` and then observing that handlers throw
-  `Unauthorized`).
-- Denial-of-service caused by unbounded input sizes in user-supplied
-  handlers — callers are responsible for validating request payloads
-  before delegating to a middleware-wrapped handler.
+Tenant IDs are validated at resolver and middleware boundaries and before storage/rate-limit keys are built. JWT verification restricts accepted algorithms, with HS256 as the default; configure explicit algorithms for public-key deployments. Header-based resolution must only trust headers set by an authenticated transport or reverse proxy.
+
+Dynamic or malformed visibility policies fail closed. Redis rate-limit updates are atomic. Configuration stores clone values at trust boundaries and reject prototype-polluting keys. Artifact stores validate tenant IDs and relative artifact names and enforce replacement-aware quotas.
+
+Applications remain responsible for authenticating transport connections, validating request payloads in user handlers, protecting storage credentials, and configuring issuer/audience checks appropriate to their identity provider.

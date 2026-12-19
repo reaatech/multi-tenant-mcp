@@ -77,11 +77,13 @@ Changesets for consistent and reliable releases.
 ## Build Process
 
 ### Per-Package Build (tsup)
+
 1. Entry: `src/index.ts` (barrel export)
 2. Output: ESM (`dist/index.js`), CJS (`dist/index.cjs`), types (`dist/index.d.ts`)
 3. Config: `--format cjs,esm --dts --clean`
 
 ### Monorepo Build (Turborepo)
+
 1. Build packages in dependency order (`^build`)
 2. Cache builds between invocations
 3. Output artifacts in each package's `dist/` directory
@@ -89,24 +91,26 @@ Changesets for consistent and reliable releases.
 ## Release Flow
 
 1. **Create changeset**: `pnpm changeset` — pick packages, choose bump type, write summary
-2. **Commit changeset**: `git add .changeset/ && git commit -m "..."`
-3. **Merge to main**: CI opens/updates a "Version Packages" PR
-4. **Review & merge**: Version bumps + CHANGELOGs are committed
-5. **Publish**: CI publishes to npm and mirrors to GitHub Packages
+2. **Commit and merge**: Open the change PR and merge after CI passes
+3. **Create version PR**: Dispatch `release.yml` from `main`
+4. **Review & merge**: Verify version bumps and CHANGELOGs, wait for CI, and merge
+5. **Publish**: Dispatch `release.yml` again to publish through OIDC and mirror to GitHub Packages
+6. **Verify**: Check npm versions, provenance, tags, releases, and an idempotent mirror rerun
 
-For the first-publish bootstrap procedure, see the per-package publish flow in the Release Steps section.
+## Trusted Publisher Setup
 
-## Release Steps (Manual First Publish)
+Every public package must trust `reaatech/multi-tenant-mcp` and `release.yml` with direct-publish permission and no environment. Maintainers configure missing mappings in their own interactive npm session:
 
-1. Verify: `pnpm install`, `pnpm build`, `pnpm test`, `pnpm typecheck`, `pnpm lint`
-2. Log in: `npm login`
-3. Publish each package: `cd packages/<name> && pnpm publish --access public --no-git-checks --otp=<code>`
-4. Verify: `curl https://registry.npmjs.org/@reaatech%2fmulti-tenant-mcp-<name>`
-5. Re-enable CI push trigger in `.github/workflows/release.yml`
+```bash
+npx --yes npm@12.2.3 trust github <package> --repo reaatech/multi-tenant-mcp --file release.yml --allow-publish --yes
+```
+
+Successful mappings are recorded locally and verified by the real OIDC Release, without authenticated trust read-backs.
 
 ## Package Validation
 
 ### Pre-Publish Checklist
+
 - [ ] All tests passing (`pnpm test`)
 - [ ] Type check passing (`pnpm typecheck`)
 - [ ] Lint passing (`pnpm lint`)

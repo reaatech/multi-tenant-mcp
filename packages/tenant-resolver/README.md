@@ -73,13 +73,13 @@ if (ctx) {
 
 ## Exports
 
-| Export | Kind | Description |
-|--------|------|-------------|
-| `TenantResolver` | Interface | Contract for resolving tenant identity from a request |
-| `HeaderTenantResolver` | Class | Extract tenant ID from a named request header |
-| `JWTTenantResolver` | Class | Verify and decode a JWT bearer token (requires `jsonwebtoken`) |
-| `APIKeyTenantResolver` | Class | Look up a tenant by API key via a user-supplied async function |
-| `TenantContextStore` | Class | `AsyncLocalStorage`-backed store for tenant context propagation |
+| Export                 | Kind      | Description                                                     |
+| ---------------------- | --------- | --------------------------------------------------------------- |
+| `TenantResolver`       | Interface | Contract for resolving tenant identity from a request           |
+| `HeaderTenantResolver` | Class     | Extract tenant ID from a named request header                   |
+| `JWTTenantResolver`    | Class     | Verify and decode a JWT bearer token (requires `jsonwebtoken`)  |
+| `APIKeyTenantResolver` | Class     | Look up a tenant by API key via a user-supplied async function  |
+| `TenantContextStore`   | Class     | `AsyncLocalStorage`-backed store for tenant context propagation |
 
 ## Related Packages
 

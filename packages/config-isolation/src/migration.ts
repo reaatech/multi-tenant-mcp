@@ -40,11 +40,19 @@ export class ConfigMigrationRunner {
   }
 
   private compareVersions(a: string, b: string): number {
-    const parse = (v: string): number[] => v.split('.').map(Number);
+    const parse = (version: string): number[] => {
+      const match = /^(\d+)\.(\d+)\.(\d+)$/.exec(version);
+      if (!match) throw new Error(`Invalid migration version: ${version}`);
+      return match.slice(1).map((part) => {
+        const value = Number(part);
+        if (!Number.isSafeInteger(value)) throw new Error(`Invalid migration version: ${version}`);
+        return value;
+      });
+    };
     const av = parse(a);
     const bv = parse(b);
-    for (let i = 0; i < Math.max(av.length, bv.length); i++) {
-      const diff = (av[i] ?? 0) - (bv[i] ?? 0);
+    for (let i = 0; i < 3; i++) {
+      const diff = av[i] - bv[i];
       if (diff !== 0) return diff;
     }
     return 0;

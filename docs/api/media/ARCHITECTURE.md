@@ -40,15 +40,18 @@
 **Purpose:** Extract and validate tenant identity from incoming requests.
 
 **Interfaces:**
+
 - `TenantResolver` — Strategy interface for tenant extraction
 - `TenantContext` — Represents the resolved tenant with metadata
 
 **Implementations:**
+
 - `JWTTenantResolver` — Extracts tenant from JWT claims (e.g., `tenant_id`, `org_id`)
 - `APIKeyTenantResolver` — Maps API keys to tenants
 - `HeaderTenantResolver` — Extracts tenant from custom headers
 
 **Flow:**
+
 ```
 Request → Auth Context → Tenant Resolver → TenantContext → Middleware Chain
 ```
@@ -58,18 +61,22 @@ Request → Auth Context → Tenant Resolver → TenantContext → Middleware Ch
 **Purpose:** Enforce per-tenant rate limits to prevent resource abuse.
 
 **Interfaces:**
+
 - `RateLimitStore` — Storage backend for rate limit counters
 - `RateLimiter` — Core rate limiting engine
 
 **Implementations:**
+
 - `MemoryRateLimitStore` — In-memory storage (development/testing)
 - `RedisRateLimitStore` — Redis-backed storage (production, distributed)
 
 **Algorithms:**
+
 - Sliding window counter (accurate, memory-efficient)
 - Token bucket (supports burst allowances)
 
 **Configuration:**
+
 ```typescript
 interface RateLimitConfig {
   requestsPerMinute: number;
@@ -83,21 +90,27 @@ interface RateLimitConfig {
 **Purpose:** Control which MCP tools each tenant can access.
 
 **Interfaces:**
+
 - `ToolVisibilityPolicy` — Defines tool access rules
 - `ToolFilter` — Applies visibility rules to tool lists
 
 **Policy Types:**
+
 - **Allow-list** — Tenant sees only explicitly listed tools
 - **Deny-list** — Tenant sees all tools except explicitly denied ones
 - **Dynamic** — Tool visibility evaluated at runtime based on tenant state
 
 **Example:**
+
 ```typescript
 // Tenant A: sees tools 1-5
 // Tenant B: sees tools 3-8
 const policies: Record<string, ToolVisibilityPolicy> = {
-  "tenant-a": { type: "allow", tools: ["tool-1", "tool-2", "tool-3", "tool-4", "tool-5"] },
-  "tenant-b": { type: "allow", tools: ["tool-3", "tool-4", "tool-5", "tool-6", "tool-7", "tool-8"] }
+  'tenant-a': { type: 'allow', tools: ['tool-1', 'tool-2', 'tool-3', 'tool-4', 'tool-5'] },
+  'tenant-b': {
+    type: 'allow',
+    tools: ['tool-3', 'tool-4', 'tool-5', 'tool-6', 'tool-7', 'tool-8'],
+  },
 };
 ```
 
@@ -115,30 +128,34 @@ The same allow-list / deny-list / dynamic patterns apply. Resource URIs and prom
 **Purpose:** Track tenant usage for billing and analytics.
 
 **Interfaces:**
+
 - `CostAccount` — Tracks costs for a tenant
 - `UsageEvent` — Represents a billable event
 - `PricingModel` — Defines pricing rules
 
 **Pricing Models:**
+
 - **Per-call** — Fixed cost per tool invocation
 - **Per-token** — Cost based on input/output tokens
 - **Tiered** — Volume-based pricing with discounts
 
 **Event Flow:**
+
 ```
 Tool Call → Usage Event → Cost Calculator → Cost Account → Storage/Export
 ```
 
 **Example Pricing:**
+
 ```typescript
 const pricing: PricingModel = {
-  toolCalls: { "tool-premium": 0.01, "tool-standard": 0.001 },
+  toolCalls: { 'tool-premium': 0.01, 'tool-standard': 0.001 },
   tokens: { input: 0.0005, output: 0.001 },
   tiers: [
     { upTo: 10000, discount: 0 },
     { upTo: 100000, discount: 0.1 },
-    { upTo: Infinity, discount: 0.2 }
-  ]
+    { upTo: Infinity, discount: 0.2 },
+  ],
 };
 ```
 
@@ -147,15 +164,18 @@ const pricing: PricingModel = {
 **Purpose:** Provide tenant-scoped storage for files and artifacts.
 
 **Interfaces:**
+
 - `ArtifactStore` — Storage backend interface
 - `Artifact` — Represents a stored artifact with metadata
 
 **Implementations:**
+
 - `FileSystemArtifactStore` — Local filesystem (development)
 - `S3ArtifactStore` — AWS S3 (production)
 - `DatabaseArtifactStore` — Database-backed (optional)
 
 **Isolation Strategy:**
+
 - Namespace prefixing: `artifacts/{tenant-id}/{artifact-id}`
 - Access control enforced at middleware layer
 
@@ -164,10 +184,12 @@ const pricing: PricingModel = {
 **Purpose:** Ensure tenant configurations are isolated and validated.
 
 **Interfaces:**
+
 - `TenantConfigStore` — Storage for tenant configurations
 - `ConfigValidator` — Validates config against schema
 
 **Isolation Guarantees:**
+
 - Configurations loaded per-request with tenant context
 - No shared mutable state between tenants
 - Validation prevents invalid configurations
@@ -177,30 +199,31 @@ const pricing: PricingModel = {
 The `@modelcontextprotocol/sdk` does not provide an Express-style `.use()` middleware pattern. Instead, `multi-tenant-mcp` integrates by **wrapping the `Server` request handlers** via a thin interceptor layer:
 
 ```typescript
-import { Server } from "@modelcontextprotocol/sdk/server/index.js";
+import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 
-const server = new Server({ name: "my-server", version: "1.0.0" });
+const server = new Server({ name: 'my-server', version: '1.0.0' });
 
 // The middleware factory returns wrapped setRequestHandler
 const mt = createMultiTenantMiddleware({
-  tenantResolver: new JWTTenantResolver({ claim: "tenant_id" }),
+  tenantResolver: new JWTTenantResolver({ claim: 'tenant_id' }),
   rateLimiter: new RateLimiter(new RedisRateLimitStore()),
   toolVisibility: new ToolVisibilityEngine(policies),
   costAccounting: new CostAccountant(pricing),
   artifactStore: new S3ArtifactStore(bucket),
-  configStore: new DatabaseConfigStore(connection)
+  configStore: new DatabaseConfigStore(connection),
 });
 
 // All handlers are registered through the middleware wrapper
-mt.handle(server, "tools/list", listToolsHandler);
-mt.handle(server, "tools/call", callToolHandler);
-mt.handle(server, "resources/list", listResourcesHandler);
-mt.handle(server, "resources/read", readResourceHandler);
-mt.handle(server, "prompts/list", listPromptsHandler);
-mt.handle(server, "prompts/get", getPromptHandler);
+mt.handle(server, 'tools/list', listToolsHandler);
+mt.handle(server, 'tools/call', callToolHandler);
+mt.handle(server, 'resources/list', listResourcesHandler);
+mt.handle(server, 'resources/read', readResourceHandler);
+mt.handle(server, 'prompts/list', listPromptsHandler);
+mt.handle(server, 'prompts/get', getPromptHandler);
 ```
 
 Under the hood, the wrapper:
+
 1. Intercepts every incoming request
 2. Resolves tenant context (connection-scoped, cached after `initialize`)
 3. Enforces rate limits
@@ -216,12 +239,14 @@ The middleware is designed to be composed into any MCP server by wrapping reques
 ```typescript
 // Use only tenant resolution + rate limiting
 const minimal = createMultiTenantMiddleware({
-  tenantResolver: new HeaderTenantResolver({ header: "x-tenant-id" }),
-  rateLimiter: new RateLimiter(new MemoryRateLimitStore())
+  tenantResolver: new HeaderTenantResolver({ header: 'x-tenant-id' }),
+  rateLimiter: new RateLimiter(new MemoryRateLimitStore()),
 });
 
 // Use full stack
-const full = createMultiTenantMiddleware({ /* all options */ });
+const full = createMultiTenantMiddleware({
+  /* all options */
+});
 ```
 
 ## Connection & Request Lifecycle
@@ -260,6 +285,7 @@ For each request on an established connection:
 ## Data Flow
 
 ### Tenant Identification
+
 ```
 HTTP Request
     ↓
@@ -275,6 +301,7 @@ Create TenantContext
 ```
 
 ### Rate Limiting
+
 ```
 Tool Call Request
     ↓
@@ -287,6 +314,7 @@ If OK → Increment Counter → Proceed
 ```
 
 ### Cost Tracking
+
 ```
 Tool Execution Complete
     ↓
@@ -302,12 +330,14 @@ Emit Event (for billing/analytics)
 ## Security Considerations
 
 ### Tenant Isolation
+
 - **Auth Boundary** — Tenant resolved from verified auth context
 - **Data Boundary** — All data access scoped to tenant ID
 - **Config Boundary** — Configurations loaded per-tenant
 - **Storage Boundary** — Artifact paths namespaced by tenant
 
 ### Attack Mitigation
+
 - **Tenant Hijacking** — Validate tenant ID against auth context
 - **Rate Limit Bypass** — Use distributed rate limiting (Redis)
 - **Tool Access Escalation** — Enforce visibility at middleware layer
@@ -316,12 +346,14 @@ Emit Event (for billing/analytics)
 ## Performance Considerations
 
 ### Latency
+
 - Tenant resolution: <1ms (in-memory cache)
 - Rate limit check: <2ms (Redis)
 - Tool filtering: <1ms (in-memory)
 - Total overhead: <5ms per request
 
 ### Scalability
+
 - **Stateless Design** — Middleware state stored externally (Redis, DB)
 - **Horizontal Scaling** — Any number of MCP server instances
 - **Distributed Rate Limiting** — Redis cluster support
@@ -342,17 +374,18 @@ MCP uses JSON-RPC 2.0 error responses, not HTTP status codes. The middleware map
 
 ### JSON-RPC Error Mapping
 
-| Failure | JSON-RPC Code | Message | Meaning |
-|---|---|---|---|
-| Tenant resolution failure | `-32001` | `Unauthorized: tenant could not be resolved` | Invalid or missing auth |
-| Rate limit exceeded | `-32002` | `Too Many Requests: rate limit exceeded` | Quota exhausted |
-| Tool not visible | `-32003` | `Forbidden: tool not accessible to tenant` | Access denied |
-| Resource not visible | `-32004` | `Forbidden: resource not accessible to tenant` | Access denied |
-| Prompt not visible | `-32005` | `Forbidden: prompt not accessible to tenant` | Access denied |
-| Storage error | `-32603` | `Internal Error: storage operation failed` | Backend failure |
-| Config load failure | `-32603` | `Internal Error: configuration unavailable` | Backend failure |
+| Failure                   | JSON-RPC Code | Message                                        | Meaning                 |
+| ------------------------- | ------------- | ---------------------------------------------- | ----------------------- |
+| Tenant resolution failure | `-32001`      | `Unauthorized: tenant could not be resolved`   | Invalid or missing auth |
+| Rate limit exceeded       | `-32002`      | `Too Many Requests: rate limit exceeded`       | Quota exhausted         |
+| Tool not visible          | `-32003`      | `Forbidden: tool not accessible to tenant`     | Access denied           |
+| Resource not visible      | `-32004`      | `Forbidden: resource not accessible to tenant` | Access denied           |
+| Prompt not visible        | `-32005`      | `Forbidden: prompt not accessible to tenant`   | Access denied           |
+| Storage error             | `-32603`      | `Internal Error: storage operation failed`     | Backend failure         |
+| Config load failure       | `-32603`      | `Internal Error: configuration unavailable`    | Backend failure         |
 
 ### Recovery Strategies
+
 - Graceful degradation when optional services unavailable
 - Fallback to default rate limits if Redis unavailable
 - Circuit breaker pattern for external service calls
@@ -361,6 +394,7 @@ MCP uses JSON-RPC 2.0 error responses, not HTTP status codes. The middleware map
 ## Extensibility
 
 ### Plugin Architecture
+
 The system is designed for extension:
 
 - **Custom Tenant Resolvers** — Implement `TenantResolver` interface
@@ -369,7 +403,9 @@ The system is designed for extension:
 - **Custom Pricing Models** — Implement `PricingModel` interface
 
 ### Event System
+
 Emit events for external processing:
+
 - `tenant.resolved` — Tenant identified
 - `rate.limit.exceeded` — Rate limit hit
 - `tool.called` — Tool invocation
@@ -379,6 +415,7 @@ Emit events for external processing:
 ## Configuration
 
 ### Environment Variables
+
 ```
 MTM_REDIS_URL=redis://localhost:6379
 MTM_S3_BUCKET=tenant-artifacts
@@ -388,6 +425,7 @@ MTM_JWT_AUDIENCE=api.example.com
 ```
 
 ### Programmatic Configuration
+
 ```typescript
 const config: MultiTenantConfig = {
   tenantResolver: { type: "jwt", claim: "tenant_id" },
@@ -405,6 +443,7 @@ const config: MultiTenantConfig = {
 ## Monitoring & Observability
 
 ### Metrics
+
 - Requests per tenant
 - Rate limit hits per tenant
 - Tool usage distribution
@@ -412,11 +451,13 @@ const config: MultiTenantConfig = {
 - Storage usage per tenant
 
 ### Logging
+
 - Structured logs with tenant context
 - Request tracing with tenant ID
 - Error logging with full context
 
 ### Health Checks
+
 - Redis connectivity
 - Storage backend health
 - Database connectivity
@@ -425,16 +466,19 @@ const config: MultiTenantConfig = {
 ## Deployment Patterns
 
 ### Single Region
+
 ```
 Load Balancer → MCP Server Instances (with middleware) → Redis + S3 + DB
 ```
 
 ### Multi-Region
+
 ```
 Regional Load Balancers → Regional MCP Servers → Regional Redis + Global S3 + Global DB
 ```
 
 ### Serverless
+
 ```
 API Gateway → Lambda Functions (with middleware) → Redis + S3 + DB
 ```
@@ -442,21 +486,25 @@ API Gateway → Lambda Functions (with middleware) → Redis + S3 + DB
 ## Testing Strategy
 
 ### Unit Tests
+
 - Each module tested in isolation
 - Mock external dependencies
-- >90% code coverage target
+- > 90% code coverage target
 
 ### Integration Tests
+
 - Middleware composition tests
 - End-to-end request flow tests
 - Multi-tenant isolation tests
 
 ### Performance Tests
+
 - Rate limiting under load
 - Cost calculation accuracy
 - Storage operation latency
 
 ### Security Tests
+
 - Tenant isolation verification
 - Auth bypass attempts
 - Rate limit bypass attempts

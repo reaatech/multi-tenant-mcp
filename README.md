@@ -54,7 +54,10 @@ pnpm lint
 ```typescript
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { createMultiTenantMiddleware } from '@reaatech/multi-tenant-mcp-middleware';
-import { HeaderTenantResolver, TenantContextStore } from '@reaatech/multi-tenant-mcp-tenant-resolver';
+import {
+  HeaderTenantResolver,
+  TenantContextStore,
+} from '@reaatech/multi-tenant-mcp-tenant-resolver';
 import { DefaultRateLimiter, MemoryRateLimitStore } from '@reaatech/multi-tenant-mcp-rate-limiter';
 
 const store = new TenantContextStore();
@@ -86,17 +89,17 @@ middleware.handle(server, 'tools/call', (request) => {
 
 ## Packages
 
-| Package | Description |
-|---------|-------------|
-| [@reaatech/multi-tenant-mcp-types](./packages/types) | Shared types, error codes, and LRU-bounded map |
-| [@reaatech/multi-tenant-mcp-tenant-resolver](./packages/tenant-resolver) | Resolve tenant identity from headers, JWTs, or API keys |
-| [@reaatech/multi-tenant-mcp-rate-limiter](./packages/rate-limiter) | Per-tenant rate limiting with in-memory and Redis stores |
-| [@reaatech/multi-tenant-mcp-tool-visibility](./packages/tool-visibility) | Allow/deny/dynamic visibility policies for tools, resources, and prompts |
-| [@reaatech/multi-tenant-mcp-cost-accounting](./packages/cost-accounting) | Per-call, per-token, and tiered cost tracking |
-| [@reaatech/multi-tenant-mcp-artifact-store](./packages/artifact-store) | Tenant-isolated artifact storage (filesystem + S3) |
-| [@reaatech/multi-tenant-mcp-config-isolation](./packages/config-isolation) | Per-tenant config with Zod validation and migration support |
-| [@reaatech/multi-tenant-mcp-observability](./packages/observability) | Structured logging and per-tenant metrics |
-| [@reaatech/multi-tenant-mcp-middleware](./packages/middleware) | Compose all layers into a single middleware handler |
+| Package                                                                    | Description                                                              |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| [@reaatech/multi-tenant-mcp-types](./packages/types)                       | Shared types, error codes, and LRU-bounded map                           |
+| [@reaatech/multi-tenant-mcp-tenant-resolver](./packages/tenant-resolver)   | Resolve tenant identity from headers, JWTs, or API keys                  |
+| [@reaatech/multi-tenant-mcp-rate-limiter](./packages/rate-limiter)         | Per-tenant rate limiting with in-memory and Redis stores                 |
+| [@reaatech/multi-tenant-mcp-tool-visibility](./packages/tool-visibility)   | Allow/deny/dynamic visibility policies for tools, resources, and prompts |
+| [@reaatech/multi-tenant-mcp-cost-accounting](./packages/cost-accounting)   | Per-call, per-token, and tiered cost tracking                            |
+| [@reaatech/multi-tenant-mcp-artifact-store](./packages/artifact-store)     | Tenant-isolated artifact storage (filesystem + S3)                       |
+| [@reaatech/multi-tenant-mcp-config-isolation](./packages/config-isolation) | Per-tenant config with Zod validation and migration support              |
+| [@reaatech/multi-tenant-mcp-observability](./packages/observability)       | Structured logging and per-tenant metrics                                |
+| [@reaatech/multi-tenant-mcp-middleware](./packages/middleware)             | Compose all layers into a single middleware handler                      |
 
 ## Documentation
 

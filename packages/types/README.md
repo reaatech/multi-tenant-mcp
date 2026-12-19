@@ -52,12 +52,12 @@ throw new MiddlewareError(MiddlewareErrorCode.RateLimitExceeded, 'Too many reque
 
 ## Exports
 
-| Export | Kind | Description |
-|--------|------|-------------|
-| `TenantContext` | Interface | Resolved tenant identity within the MCP request lifecycle |
-| `MiddlewareErrorCode` | Enum | JSON-RPC 2.0 error codes (Unauthorized, RateLimitExceeded, ToolForbidden, ResourceForbidden, PromptForbidden, InternalError) |
-| `MiddlewareError` | Class | Typed error with code, message, and optional diagnostic data |
-| `BoundedMap<K, V>` | Class | LRU-evicting map; oldest entry dropped when capacity is exceeded |
+| Export                | Kind      | Description                                                                                                                  |
+| --------------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `TenantContext`       | Interface | Resolved tenant identity within the MCP request lifecycle                                                                    |
+| `MiddlewareErrorCode` | Enum      | JSON-RPC 2.0 error codes (Unauthorized, RateLimitExceeded, ToolForbidden, ResourceForbidden, PromptForbidden, InternalError) |
+| `MiddlewareError`     | Class     | Typed error with code, message, and optional diagnostic data                                                                 |
+| `BoundedMap<K, V>`    | Class     | LRU-evicting map; oldest entry dropped when capacity is exceeded                                                             |
 
 ## Related Packages
 

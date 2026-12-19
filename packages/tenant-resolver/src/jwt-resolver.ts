@@ -1,5 +1,5 @@
-import type { TenantContext } from '@reaatech/multi-tenant-mcp-types';
-import { verify } from 'jsonwebtoken';
+import { assertValidTenantId, type TenantContext } from '@reaatech/multi-tenant-mcp-types';
+import jwt from 'jsonwebtoken';
 import type { JWTTenantResolverConfig, ResolveRequest, TenantResolver } from './types.js';
 
 /**
@@ -12,17 +12,18 @@ export class JWTTenantResolver implements TenantResolver {
     const authHeader = request.headers.authorization;
     const headerValue = Array.isArray(authHeader) ? authHeader[0] : authHeader;
 
-    if (!headerValue || !headerValue.toLowerCase().startsWith('bearer ')) {
+    if (!headerValue?.toLowerCase().startsWith('bearer ')) {
       return null;
     }
 
     const token = headerValue.slice(7).trim();
-    if (!token) {
+    if (!token || token.length > 8192) {
       return null;
     }
 
     try {
-      const decoded = verify(token, this.config.secret, {
+      const decoded = jwt.verify(token, this.config.secret, {
+        algorithms: this.config.algorithms ? [...this.config.algorithms] : ['HS256'],
         audience: this.config.audience,
         issuer: this.config.issuer,
       }) as Record<string, unknown>;
@@ -31,6 +32,7 @@ export class JWTTenantResolver implements TenantResolver {
       if (typeof tenantId !== 'string') {
         return null;
       }
+      assertValidTenantId(tenantId);
 
       const metadata: Record<string, unknown> = {};
       for (const name of this.config.claimsToExpose ?? []) {

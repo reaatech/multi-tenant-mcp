@@ -1,14 +1,12 @@
-version: '3.8'
-
 services:
   redis:
-    image: redis:7-alpine
+    image: redis:8-alpine
     ports:
-      - '6379:6379'
+      - "6379:6379"
     volumes:
       - redis-data:/data
     healthcheck:
-      test: ['CMD', 'redis-cli', 'ping']
+      test: ["CMD", "redis-cli", "ping"]
       interval: 5s
       timeout: 3s
       retries: 5
@@ -18,9 +16,11 @@ services:
       context: ..
       dockerfile: docker/Dockerfile
     ports:
-      - '3000:3000'
+      - "3000:3000"
     environment:
+      - NODE_ENV=production
       - PORT=3000
+      - JWT_SECRET=${JWT_SECRET:?Set JWT_SECRET before starting the example}
       - REDIS_URL=redis://redis:6379
     depends_on:
       redis:

@@ -1,21 +1,23 @@
+import { assertValidTenantId } from '@reaatech/multi-tenant-mcp-types';
 import type { TenantConfig, TenantConfigStore } from './types.js';
 
-/**
- * In-memory tenant configuration store for development and testing.
- */
 export class InMemoryConfigStore implements TenantConfigStore {
   private readonly configs = new Map<string, TenantConfig>();
 
   get(tenantId: string): Promise<TenantConfig | null> {
-    return Promise.resolve(this.configs.get(tenantId) ?? null);
+    assertValidTenantId(tenantId);
+    const config = this.configs.get(tenantId);
+    return Promise.resolve(config ? structuredClone(config) : null);
   }
 
   set(tenantId: string, config: TenantConfig): Promise<void> {
-    this.configs.set(tenantId, { ...config });
+    assertValidTenantId(tenantId);
+    this.configs.set(tenantId, structuredClone(config));
     return Promise.resolve();
   }
 
   delete(tenantId: string): Promise<void> {
+    assertValidTenantId(tenantId);
     this.configs.delete(tenantId);
     return Promise.resolve();
   }

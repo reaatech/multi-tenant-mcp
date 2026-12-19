@@ -30,7 +30,7 @@ export class FileSystemArtifactStore implements ArtifactStore {
     await mkdir(dirname(path), { recursive: true });
 
     if (this.quota) {
-      await this.enforceQuota(tenantId, data);
+      await this.enforceQuota(tenantId, name, data);
     }
 
     await writeFile(path, data);
@@ -130,11 +130,15 @@ export class FileSystemArtifactStore implements ArtifactStore {
     return resolveWithinTenantDir(this.tenantDir(tenantId), name);
   }
 
-  private async enforceQuota(tenantId: string, data: Buffer | string): Promise<void> {
+  private async enforceQuota(tenantId: string, name: string, data: Buffer | string): Promise<void> {
     if (!this.quota) return;
 
     const existing = await this.list(tenantId);
-    const totalSize = existing.reduce((sum, a) => sum + a.size, 0) + Buffer.byteLength(data);
+    const replaced = existing.find((artifact) => artifact.name === name);
+    const totalSize =
+      existing.reduce((sum, artifact) => sum + artifact.size, 0) -
+      (replaced?.size ?? 0) +
+      Buffer.byteLength(data);
 
     if (this.quota.maxBytes !== Number.POSITIVE_INFINITY && totalSize > this.quota.maxBytes) {
       throw new Error(
@@ -142,12 +146,10 @@ export class FileSystemArtifactStore implements ArtifactStore {
       );
     }
 
-    if (
-      this.quota.maxCount !== Number.POSITIVE_INFINITY &&
-      existing.length + 1 > this.quota.maxCount
-    ) {
+    const resultingCount = existing.length + (replaced ? 0 : 1);
+    if (this.quota.maxCount !== Number.POSITIVE_INFINITY && resultingCount > this.quota.maxCount) {
       throw new Error(
-        `Artifact count quota exceeded for tenant ${tenantId}: ${String(existing.length + 1)} > ${String(this.quota.maxCount)}`,
+        `Artifact count quota exceeded for tenant ${tenantId}: ${String(resultingCount)} > ${String(this.quota.maxCount)}`,
       );
     }
   }

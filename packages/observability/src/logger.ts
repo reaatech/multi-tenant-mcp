@@ -29,10 +29,17 @@ export interface ConsoleTenantLoggerOptions {
   readonly contextStore?: TenantContextStore;
 }
 
-/**
- * Console-based structured logger that prefixes entries with the
- * current tenant id when a `TenantContextStore` is provided.
- */
+function serializeMetadata(metadata: Record<string, unknown>): string {
+  try {
+    const serialized = JSON.stringify(metadata);
+    if (!serialized) return '{}';
+    return serialized.length > 4096 ? `${serialized.slice(0, 4096)}…` : serialized;
+  } catch {
+    return '[unserializable metadata]';
+  }
+}
+
+/** Console-based structured logger with tenant context. */
 export class ConsoleTenantLogger implements TenantLogger {
   private readonly contextStore?: TenantContextStore;
 
@@ -43,7 +50,7 @@ export class ConsoleTenantLogger implements TenantLogger {
   private log(level: LogEntry['level'], message: string, metadata?: Record<string, unknown>): void {
     const tenantId = this.contextStore?.get()?.tenantId;
     const prefix = tenantId ? `[tenant=${tenantId}] ` : '';
-    const meta = metadata ? ` ${JSON.stringify(metadata)}` : '';
+    const meta = metadata ? ` ${serializeMetadata(metadata)}` : '';
     const line = `${prefix}${message}${meta}`;
 
     switch (level) {
